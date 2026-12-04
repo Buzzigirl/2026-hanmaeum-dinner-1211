@@ -35,10 +35,12 @@
     .contact a{display:inline-flex;align-items:center;min-height:44px;color:#9edcff;font-size:1rem;font-weight:800;white-space:nowrap;text-underline-offset:4px}
     .contact a:focus-visible,.roster-summary:focus-visible{outline:2px solid #57baff;outline-offset:3px}
     .layout-note{margin:5px 0 12px;color:var(--muted);font-size:.875rem}
+    .layout-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;border-radius:12px}
+    .layout-scroll:focus-visible{outline:2px solid #3970a9;outline-offset:3px}
     .temporary-layout{
       position:relative;display:grid;align-items:center;
       grid-template-columns:minmax(0,2fr) minmax(0,8fr) minmax(0,1fr) minmax(0,8fr);
-      max-width:720px;margin:auto;padding:48px 8px 24px 0;
+      min-width:1390px;padding:48px 8px 24px 0;
       border:1px solid #b4c3d4;border-radius:12px;background:#f4f7fb
     }
     .layout-door{
@@ -48,8 +50,19 @@
     }
     .mock-table{grid-column:2;display:grid;grid-template-rows:auto minmax(42px,auto) auto;gap:5px}
     .mock-table.table-two{grid-column:4}
-    .seat-strip{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(2px,.5vw,5px)}
-    .seat-strip span{display:block;aspect-ratio:1.3;border-radius:3px;background:#cad8ea;border:1px solid #9fb2ca}
+    .seat-strip{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+    .seat-strip > span{display:grid;align-content:center;justify-items:center;min-height:60px;padding:3px;border-radius:4px;background:#cad8ea;border:1px solid #9fb2ca;text-align:center;line-height:1.25}
+    .seat-strip .seat-example{background:#fff0c9;border-color:#be974c;color:#5e4316}
+    .seat-role{font-size:.875rem;word-break:keep-all}
+    .seat-name{font-size:1rem}
+    .layout-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+    .layout-button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 13px;border:1px solid #c7d6e6;border-radius:9px;background:#eaf2fb;color:#1b548b;font:inherit;font-size:.875rem;font-weight:700;cursor:pointer;text-decoration:none}
+    .layout-button[hidden]{display:none}
+    .layout-button:disabled{opacity:.55;cursor:wait}
+    .layout-dialog{width:min(560px,calc(100% - 24px));max-height:90vh;padding:16px;border:1px solid var(--line);border-radius:12px;color:var(--text)}
+    .layout-dialog::backdrop{background:rgba(23,38,66,.55)}
+    .layout-dialog img{display:block;width:100%;height:auto;margin-top:12px}
+    .layout-export{position:absolute;left:-20000px;top:0;width:1422px;padding:16px;background:#fff}
     .table-surface{display:grid;place-items:center;border:1px solid #9fb2ca;border-radius:5px;background:#dae5f3;font-size:.875rem;font-weight:700;text-align:center}
     .pending-stamp{
       position:absolute;top:8px;right:15px;transform:rotate(-12deg);
@@ -110,12 +123,13 @@
     </section>
 
     <section class="card" aria-labelledby="layoutTitle">
-      <h2 id="layoutTitle">만찬 배치도</h2>
-      <p class="layout-note">총 32석 · 좌석 배정은 확정 후 안내드리겠습니다.</p>
-      <div class="temporary-layout" role="img" aria-label="좌석 배정 미정. 왼쪽 벽 위쪽에 입구가 있고, 왼쪽 1번 테이블과 오른쪽 2번 테이블은 각각 위 8석, 아래 8석입니다.">
+      <h2 id="layoutTitle">만찬 배치도 (1층 EX룸)</h2>
+      <p class="layout-note" id="layoutHint">배치도를 좌우로 밀어 보세요. 노란색 좌석은 글씨 크기 확인용 예시입니다.</p>
+      <div class="layout-scroll" role="region" tabindex="0" aria-label="좌우로 스크롤 가능한 만찬 배치도" aria-describedby="layoutHint">
+      <div class="temporary-layout" id="seatingLayout" role="img" aria-label="좌석 배정 미정. 1번 테이블 위쪽 첫 좌석에 행정과장 최영현이 표기 예시로 들어 있습니다. 두 테이블은 각각 위 8석과 아래 8석입니다.">
         <div class="layout-door" aria-hidden="true">입구</div>
         <div class="mock-table" aria-hidden="true">
-          <div class="seat-strip"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          <div class="seat-strip"><span class="seat-example"><span class="seat-role">행정과장</span><strong class="seat-name">최영현</strong></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
           <div class="table-surface">1번 테이블</div>
           <div class="seat-strip"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
         </div>
@@ -126,6 +140,19 @@
         </div>
         <div class="pending-stamp" aria-hidden="true">미정</div>
       </div>
+      </div>
+      <div class="layout-actions"><button class="layout-button" type="button" id="openSeatingPhoto">배치도 사진으로 저장</button></div>
+      <p class="layout-note" id="seatingPhotoStatus" role="status" hidden></p>
+      <dialog class="layout-dialog" id="seatingPhoto" aria-labelledby="seatingPhotoTitle">
+        <h2 id="seatingPhotoTitle">배치도 사진 저장</h2>
+        <p class="layout-note">공유 화면에서 ‘이미지 저장’을 선택하거나, 사진을 길게 눌러 저장하세요.</p>
+        <img id="seatingPhotoImage" alt="만찬 배치도 전체 이미지">
+        <div class="layout-actions">
+          <button class="layout-button" type="button" id="shareSeatingPhoto" hidden>공유·사진 저장</button>
+          <a class="layout-button" id="downloadSeatingPhoto" download="12월-만찬-배치도.png">PNG 다운로드</a>
+          <form method="dialog"><button class="layout-button">닫기</button></form>
+        </div>
+      </dialog>
     </section>
 
     <details class="card roster">
@@ -188,6 +215,70 @@
       };
       markCurrent();
       window.setInterval(markCurrent,30000);
+    })();
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script>
+    (() => {
+      const openButton = document.getElementById("openSeatingPhoto");
+      const shareButton = document.getElementById("shareSeatingPhoto");
+      const status = document.getElementById("seatingPhotoStatus");
+      const dialog = document.getElementById("seatingPhoto");
+      const download = document.getElementById("downloadSeatingPhoto");
+      const image = document.getElementById("seatingPhotoImage");
+      let photo;
+
+      async function createPhoto() {
+        const exportLayout = document.createElement("div");
+        exportLayout.className = "layout-export";
+        exportLayout.setAttribute("aria-hidden", "true");
+        const title = document.createElement("h2");
+        title.textContent = document.getElementById("layoutTitle").textContent;
+        const copy = document.getElementById("seatingLayout").cloneNode(true);
+        copy.removeAttribute("id");
+        exportLayout.append(title, copy);
+        document.body.append(exportLayout);
+        try {
+          await document.fonts?.ready;
+          const canvas = await window.html2canvas(exportLayout, {
+            scale: 2, backgroundColor: "#ffffff", logging: false, windowWidth: 1450
+          });
+          const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+          if (!blob) throw new Error("PNG export failed");
+          return new File([blob], download.download, { type: "image/png" });
+        } finally {
+          exportLayout.remove();
+        }
+      }
+
+      openButton.addEventListener("click", async () => {
+        openButton.disabled = true;
+        status.hidden = false;
+        status.textContent = "배치도 사진을 준비하는 중입니다.";
+        try {
+          if (!photo) {
+            photo = await createPhoto();
+            const url = URL.createObjectURL(photo);
+            download.href = url;
+            image.src = url;
+          }
+          shareButton.hidden = !(navigator.share && navigator.canShare?.({ files: [photo] }));
+          status.hidden = true;
+          dialog.showModal();
+        } catch {
+          status.textContent = "배치도 사진을 만들지 못했습니다. 페이지를 새로고침한 뒤 다시 시도해 주세요.";
+        } finally {
+          openButton.disabled = false;
+        }
+      });
+
+      shareButton.addEventListener("click", async () => {
+        try {
+          await navigator.share({ files: [photo] });
+        } catch (error) {
+          if (error.name !== "AbortError") download.focus();
+        }
+      });
     })();
   </script>
 </body>
