@@ -35,12 +35,13 @@
     .contact a{display:inline-flex;align-items:center;min-height:44px;color:#9edcff;font-size:1rem;font-weight:800;white-space:nowrap;text-underline-offset:4px}
     .contact a:focus-visible,.roster-summary:focus-visible{outline:2px solid #57baff;outline-offset:3px}
     .layout-note{margin:5px 0 12px;color:var(--muted);font-size:.875rem}
-    .layout-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;border-radius:12px}
-    .layout-scroll:focus-visible{outline:2px solid #3970a9;outline-offset:3px}
+    .layout-preview{position:relative}
+    .layout-trigger{position:absolute;inset:0;width:100%;border:0;border-radius:12px;background:transparent;cursor:zoom-in}
+    .layout-trigger:focus-visible{outline:2px solid #3970a9;outline-offset:3px}
     .temporary-layout{
       position:relative;display:grid;align-items:center;
       grid-template-columns:minmax(0,2fr) minmax(0,8fr) minmax(0,1fr) minmax(0,8fr);
-      min-width:1390px;padding:48px 8px 24px 0;
+      width:100%;padding:40px 8px 18px 0;
       border:1px solid #b4c3d4;border-radius:12px;background:#f4f7fb
     }
     .layout-door{
@@ -50,18 +51,18 @@
     }
     .mock-table{grid-column:2;display:grid;grid-template-rows:auto minmax(42px,auto) auto;gap:5px}
     .mock-table.table-two{grid-column:4}
-    .seat-strip{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
-    .seat-strip > span{display:grid;align-content:center;justify-items:center;min-height:60px;padding:3px;border-radius:4px;background:#cad8ea;border:1px solid #9fb2ca;text-align:center;line-height:1.25}
-    .seat-strip .seat-example{background:#fff0c9;border-color:#be974c;color:#5e4316}
-    .seat-role{font-size:.875rem;word-break:keep-all}
-    .seat-name{font-size:1rem}
+    .seat-strip{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(2px,.5vw,4px)}
+    .seat-strip > span{display:grid;align-content:center;justify-items:center;min-height:clamp(12px,3.4vw,36px);border-radius:4px;background:#cad8ea;border:1px solid #9fb2ca;text-align:center;line-height:1.25}
     .layout-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
     .layout-button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 13px;border:1px solid #c7d6e6;border-radius:9px;background:#eaf2fb;color:#1b548b;font:inherit;font-size:.875rem;font-weight:700;cursor:pointer;text-decoration:none}
     .layout-button[hidden]{display:none}
     .layout-button:disabled{opacity:.55;cursor:wait}
-    .layout-dialog{width:min(560px,calc(100% - 24px));max-height:90vh;padding:16px;border:1px solid var(--line);border-radius:12px;color:var(--text)}
+    .layout-dialog{width:min(1100px,calc(100% - 16px));max-width:none;max-height:90vh;padding:12px;border:1px solid var(--line);border-radius:12px;color:var(--text)}
     .layout-dialog::backdrop{background:rgba(23,38,66,.55)}
-    .layout-dialog img{display:block;width:100%;height:auto;margin-top:12px}
+    .layout-image-view{margin-top:12px}
+    .layout-image-view.is-zoomed{overflow:auto;max-height:55vh}
+    .layout-dialog img{display:block;width:100%;height:auto}
+    .layout-image-view.is-zoomed img{width:200%;max-width:none}
     .layout-export{position:absolute;left:-20000px;top:0;width:1422px;padding:16px;background:#fff}
     .table-surface{display:grid;place-items:center;border:1px solid #9fb2ca;border-radius:5px;background:#dae5f3;font-size:.875rem;font-weight:700;text-align:center}
     .pending-stamp{
@@ -124,12 +125,11 @@
 
     <section class="card" aria-labelledby="layoutTitle">
       <h2 id="layoutTitle">만찬 배치도 (1층 EX룸)</h2>
-      <p class="layout-note" id="layoutHint">배치도를 좌우로 밀어 보세요. 노란색 좌석은 글씨 크기 확인용 예시입니다.</p>
-      <div class="layout-scroll" role="region" tabindex="0" aria-label="좌우로 스크롤 가능한 만찬 배치도" aria-describedby="layoutHint">
-      <div class="temporary-layout" id="seatingLayout" role="img" aria-label="좌석 배정 미정. 1번 테이블 위쪽 첫 좌석에 행정과장 최영현이 표기 예시로 들어 있습니다. 두 테이블은 각각 위 8석과 아래 8석입니다.">
+      <div class="layout-preview">
+      <div class="temporary-layout" id="seatingLayout" role="img" aria-label="좌석 배치 작성 중. 두 테이블은 각각 위 8석과 아래 8석입니다.">
         <div class="layout-door" aria-hidden="true">입구</div>
         <div class="mock-table" aria-hidden="true">
-          <div class="seat-strip"><span class="seat-example"><span class="seat-role">행정과장</span><strong class="seat-name">최영현</strong></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          <div class="seat-strip"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
           <div class="table-surface">1번 테이블</div>
           <div class="seat-strip"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
         </div>
@@ -138,18 +138,19 @@
           <div class="table-surface">2번 테이블</div>
           <div class="seat-strip"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
         </div>
-        <div class="pending-stamp" aria-hidden="true">미정</div>
+        <div class="pending-stamp" aria-hidden="true">작성 중</div>
       </div>
+        <button class="layout-trigger" type="button" id="openSeatingPhoto" aria-label="만찬 배치도 확대 및 사진 저장" aria-haspopup="dialog"></button>
       </div>
-      <div class="layout-actions"><button class="layout-button" type="button" id="openSeatingPhoto">배치도 사진으로 저장</button></div>
-      <p class="layout-note" id="seatingPhotoStatus" role="status" hidden></p>
       <dialog class="layout-dialog" id="seatingPhoto" aria-labelledby="seatingPhotoTitle">
-        <h2 id="seatingPhotoTitle">배치도 사진 저장</h2>
+        <h2 id="seatingPhotoTitle">만찬 배치도 확대</h2>
         <p class="layout-note">공유 화면에서 ‘이미지 저장’을 선택하거나, 사진을 길게 눌러 저장하세요.</p>
-        <img id="seatingPhotoImage" alt="만찬 배치도 전체 이미지">
+        <p class="layout-note" id="seatingPhotoStatus" role="status" hidden></p>
+        <div class="layout-image-view" id="seatingImageView" hidden><img id="seatingPhotoImage" alt="만찬 배치도 전체 이미지"></div>
         <div class="layout-actions">
+          <button class="layout-button" type="button" id="zoomSeatingPhoto" aria-pressed="false" hidden>2배 확대</button>
           <button class="layout-button" type="button" id="shareSeatingPhoto" hidden>공유·사진 저장</button>
-          <a class="layout-button" id="downloadSeatingPhoto" download="12월-만찬-배치도.png">PNG 다운로드</a>
+          <a class="layout-button" id="downloadSeatingPhoto" download="12월-만찬-배치도.png" hidden>PNG 다운로드</a>
           <form method="dialog"><button class="layout-button">닫기</button></form>
         </div>
       </dialog>
@@ -180,7 +181,6 @@
           <tr><th scope="row">정혜경 배우자</th><td>—</td><td>김성균</td></tr>
           <tr><th scope="row">꿈나무체육대회 봉사자</th><td>중사</td><td>이신실</td></tr>
           <tr><th scope="row">꿈나무체육대회 봉사자</th><td>중사</td><td>함석호</td></tr>
-          <tr><th scope="row">꿈나무체육대회 봉사자</th><td>중사</td><td>장한슬</td></tr>
           <tr><th scope="row">꿈나무체육대회 봉사자</th><td>하사</td><td>천정환</td></tr>
           <tr><th scope="row">꿈나무체육대회 봉사자</th><td>하사</td><td>박지훈</td></tr>
         </tbody>
@@ -198,6 +198,7 @@
           <tr><th scope="row">장비대대장</th><td>중령</td><td>권혁준</td></tr>
           <tr><th scope="row">운항관제대대장</th><td>중령</td><td>김상협</td></tr>
           <tr><th scope="row">행정과장</th><td>소령</td><td>최영현</td></tr>
+          <tr><th scope="row">품질관리과장</th><td>대위</td><td>김은광</td></tr>
           <tr><th scope="row">전속부관</th><td>대위(진)</td><td>갈부강</td></tr>
           <tr><th scope="row">운전관</th><td>중사</td><td>김종호</td></tr>
         </tbody>
@@ -226,6 +227,8 @@
       const dialog = document.getElementById("seatingPhoto");
       const download = document.getElementById("downloadSeatingPhoto");
       const image = document.getElementById("seatingPhotoImage");
+      const imageView = document.getElementById("seatingImageView");
+      const zoomButton = document.getElementById("zoomSeatingPhoto");
       let photo;
 
       async function createPhoto() {
@@ -252,6 +255,8 @@
       }
 
       openButton.addEventListener("click", async () => {
+        dialog.showModal();
+        if (photo || openButton.disabled) return;
         openButton.disabled = true;
         status.hidden = false;
         status.textContent = "배치도 사진을 준비하는 중입니다.";
@@ -263,13 +268,21 @@
             image.src = url;
           }
           shareButton.hidden = !(navigator.share && navigator.canShare?.({ files: [photo] }));
+          imageView.hidden = false;
+          zoomButton.hidden = false;
+          download.hidden = false;
           status.hidden = true;
-          dialog.showModal();
         } catch {
-          status.textContent = "배치도 사진을 만들지 못했습니다. 페이지를 새로고침한 뒤 다시 시도해 주세요.";
+          status.textContent = "배치도 사진을 만들지 못했습니다. 창을 닫은 뒤 다시 시도해 주세요.";
         } finally {
           openButton.disabled = false;
         }
+      });
+
+      zoomButton.addEventListener("click", () => {
+        const zoomed = imageView.classList.toggle("is-zoomed");
+        zoomButton.setAttribute("aria-pressed", String(zoomed));
+        zoomButton.textContent = zoomed ? "전체 보기" : "2배 확대";
       });
 
       shareButton.addEventListener("click", async () => {
